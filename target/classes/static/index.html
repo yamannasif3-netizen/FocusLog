@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLog - Login & Registrierung</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Inline mock illustration css for the login screen preview */
+    .mock-dashboard {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 380px;
+      margin: 1rem auto;
+      text-align: left;
+    }
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .mock-badge {
+      font-size: 0.7rem;
+      background: var(--accent-color);
+      color: white;
+      padding: 0.2rem 0.5rem;
+      border-radius: 50px;
+      font-weight: 700;
+    }
+    .mock-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+    .mock-progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.3rem;
+    }
+    .mock-progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .mock-progress-fill {
+      height: 100%;
+      background: var(--accent-color);
+      width: 75%;
+    }
+    .mock-task {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 0.5rem;
+      padding: 0.4rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: var(--radius-sm);
+    }
+    .mock-checkbox {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid white;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mock-checkbox.checked {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+    .mock-checkbox.checked::after {
+      content: "✓";
+      color: white;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-page">
+    
+    <!-- Left Screen: Marketing & Graphic Preview -->
+    <div class="auth-left">
+      <div class="auth-left-logo">FocusLog</div>
+      
+      <div class="auth-left-content">
+        <h1>Willkommen bei FocusLog</h1>
+        <p>Plane deine Lernziele, speichere deinen Fortschritt und behalte deine Ausbildung im Blick. Werde der Profi, der du sein willst.</p>
+        
+        <!-- Premium UI Preview Graphic -->
+        <div class="mock-dashboard">
+          <div class="mock-header">
+            <span class="mock-badge">Webentwicklung</span>
+            <span style="font-size: 0.75rem; color: rgba(255,255,255,0.6)">Fällig am 01.08.2026</span>
+          </div>
+          <div class="mock-title">Spring Boot REST API lernen</div>
+          <div class="mock-progress-row">
+            <span>Fortschritt</span>
+            <span style="font-weight: 700;">75%</span>
+          </div>
+          <div class="mock-progress-bar">
+            <div class="mock-progress-fill"></div>
+          </div>
+          <div class="mock-task">
+            <div class="mock-checkbox checked"></div>
+            <span>Entity-Klassen definieren</span>
+          </div>
+          <div class="mock-task">
+            <div class="mock-checkbox checked"></div>
+            <span>Repositories & Services erstellen</span>
+          </div>
+          <div class="mock-task">
+            <div class="mock-checkbox"></div>
+            <span>Endpoints mit Postman testen</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="scrollToForms()">
+          Starte jetzt deinen Lernfortschritt &rarr;
+        </button>
+      </div>
+
+      <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5)">
+        &copy; 2026 FocusLog. Alle Rechte vorbehalten.
+      </div>
+    </div>
+
+    <!-- Right Screen: Auth Card -->
+    <div class="auth-right" id="auth-forms-section">
+      <div class="auth-card">
+        
+        <!-- Auth Navigation Tabs -->
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Einloggen</div>
+          <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Registrieren</div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login-el" class="auth-form active" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">E-Mail-Adresse</label>
+            <input type="email" id="login-email" class="form-control" placeholder="name@beispiel.de" required>
+          </div>
+          <div class="form-group">
+            <div class="flex-row-between">
+              <label for="login-password">Passwort</label>
+              <a href="#" class="auth-forgot-link" onclick="forgotPassword(event)">Passwort vergessen?</a>
+            </div>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit-btn">Einloggen</button>
+          
+          <div class="auth-footer-text">
+            Noch kein Konto? <a href="#" onclick="switchTab('register'); return false;">Registrieren</a>
+          </div>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="form-register-el" class="auth-form" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="register-name">Name</label>
+            <input type="text" id="register-name" class="form-control" placeholder="Vorname Nachname" required>
+          </div>
+          <div class="form-group">
+            <label for="register-email">E-Mail-Adresse</label>
+            <input type="email" id="register-email" class="form-control" placeholder="name@beispiel.de" required>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Passwort</label>
+            <input type="password" id="register-password" class="form-control" placeholder="Mindestens 6 Zeichen" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label for="register-confirm-password">Passwort bestätigen</label>
+            <input type="password" id="register-confirm-password" class="form-control" placeholder="Passwort wiederholen" required minlength="6">
+          </div>
+          
+          <button type="submit" class="btn btn-primary auth-submit-btn">Konto erstellen</button>
+          
+          <div class="auth-terms">
+            Mit der Registrierung akzeptierst du die Nutzungsbedingungen.
+          </div>
+          
+          <div class="auth-footer-text">
+            Bereits ein Konto? <a href="#" onclick="switchTab('login'); return false;">Einloggen</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Common JS Utilities -->
+  <script src="js/app.js"></script>
+  
+  <script>
+    // Tab switching controller
+    function switchTab(tab) {
+      const loginTab = document.getElementById('tab-login');
+      const registerTab = document.getElementById('tab-register');
+      const loginForm = document.getElementById('form-login-el');
+      const registerForm = document.getElementById('form-register-el');
+
+      if (tab === 'login') {
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        loginForm.classList.add('active');
+        registerForm.classList.remove('active');
+      } else {
+        loginTab.classList.remove('active');
+        registerTab.classList.add('active');
+        loginForm.classList.remove('active');
+        registerForm.classList.add('active');
+      }
+    }
+
+    // Scroll helper for mobile screens
+    function scrollToForms() {
+      document.getElementById('auth-forms-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function forgotPassword(e) {
+      e.preventDefault();
+      showToast("Funktion noch nicht implementiert. Wende dich an deinen Administrator.", "error");
+    }
+
+    // Submit Handlers
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showToast(data.message, "success");
+          setLoggedInUser({
+            id: data.userId,
+            name: data.name,
+            email: data.email
+          });
+          // Redirect to dashboard after a brief delay
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1000);
+        } else {
+          showToast(data.message || "Login fehlgeschlagen", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      const name = document.getElementById('register-name').value;
+      const email = document.getElementById('register-email').value;
+      const password = document.getElementById('register-password').value;
+      const confirmPassword = document.getElementById('register-confirm-password').value;
+
+      if (password !== confirmPassword) {
+        showToast("Passwörter stimmen nicht überein!", "error");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showToast(data.message, "success");
+          // Autofill email in login screen
+          document.getElementById('login-email').value = email;
+          // Reset registration form
+          document.getElementById('form-register-el').reset();
+          // Switch tab to login
+          switchTab('login');
+        } else {
+          showToast(data.message || "Registrierung fehlgeschlagen", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLog - Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">FocusLog</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+      <li><a href="statistik.html" class="nav-link">Statistik</a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-user-avatar" id="nav-user-avatar">U</div>
+      <span id="nav-user-name">Benutzername</span>
+      <button class="btn-logout" id="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Container -->
+  <div class="container">
+    
+    <!-- Page Header -->
+    <header class="page-header">
+      <div class="page-title">
+        <h1>Dein Dashboard</h1>
+        <p>Verwalte deine Ziele, organisiere deine Aufgaben und behalte deinen Fortschritt im Blick.</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" onclick="openTaskModal()">+ Neue Aufgabe hinzufügen</button>
+        <button class="btn btn-primary" onclick="openGoalModal()">+ Neues Ziel erstellen</button>
+      </div>
+    </header>
+
+    <!-- Overview Statistics Cards -->
+    <div class="overview-grid">
+      
+      <div class="info-card goals">
+        <div class="info-card-header">
+          <span>Meine Ziele</span>
+          <div class="info-card-icon">🎯</div>
+        </div>
+        <div class="info-card-value" id="stats-goals-count">0</div>
+        <div class="info-card-meta">Erstellte Lernziele</div>
+      </div>
+
+      <div class="info-card open-tasks">
+        <div class="info-card-header">
+          <span>Offene Aufgaben</span>
+          <div class="info-card-icon" style="background-color: var(--warning-light); color: var(--warning-text);">⏳</div>
+        </div>
+        <div class="info-card-value" id="stats-open-count" style="color: var(--danger-color);">0</div>
+        <div class="info-card-meta">Dringende Aufgaben</div>
+      </div>
+
+      <div class="info-card done-tasks">
+        <div class="info-card-header">
+          <span>Erledigte Aufgaben</span>
+          <div class="info-card-icon">✅</div>
+        </div>
+        <div class="info-card-value" id="stats-completed-count" style="color: var(--accent-color);">0</div>
+        <div class="info-card-meta">Abgeschlossene Aufgaben</div>
+      </div>
+
+      <div class="info-card progress">
+        <div class="info-card-header">
+          <span>Fortschritt</span>
+          <div class="info-card-icon">📈</div>
+        </div>
+        <div class="info-card-value" id="stats-progress-percent">0%</div>
+        <div class="progress-bar-bg" style="margin-top: 0.5rem; height: 6px;">
+          <div class="progress-bar-fill" id="stats-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Dashboard Columns Layout -->
+    <div class="dashboard-grid">
+      
+      <!-- Left Column: Goals Grid -->
+      <section>
+        <h2 class="section-title">Meine Lernziele</h2>
+        <div class="goals-grid" id="goals-list-container">
+          <!-- Dynamically populated goals -->
+        </div>
+      </section>
+
+      <!-- Right Column: Tasks Checklist -->
+      <section>
+        <h2 class="section-title">Aktuelle Aufgaben</h2>
+        <div class="tasks-container">
+          <div class="task-list" id="tasks-list-container">
+            <!-- Dynamically populated tasks -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- Goal Modal (Create / Edit) -->
+  <div class="modal-backdrop" id="goal-modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="goal-modal-title">Neues Ziel erstellen</h2>
+        <button class="modal-close" onclick="closeGoalModal()">&times;</button>
+      </div>
+      <form id="goal-form" onsubmit="saveGoal(event)">
+        <input type="hidden" id="goal-form-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="goal-title">Titel des Ziels</label>
+            <input type="text" id="goal-title" class="form-control" placeholder="z. B. Java lernen" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-description">Beschreibung</label>
+            <textarea id="goal-description" class="form-control" placeholder="z. B. Grundlagen der objektorientierten Programmierung und Spring Boot Framework üben." rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="goal-category">Kategorie</label>
+            <input type="text" id="goal-category" class="form-control" placeholder="z. B. Softwareentwicklung">
+          </div>
+          <div class="form-group">
+            <label for="goal-date">Ziel-Datum</label>
+            <input type="date" id="goal-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-text" onclick="closeGoalModal()">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" id="goal-modal-submit-btn">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Modal (Create / Edit) -->
+  <div class="modal-backdrop" id="task-modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="task-modal-title">Neue Aufgabe hinzufügen</h2>
+        <button class="modal-close" onclick="closeTaskModal()">&times;</button>
+      </div>
+      <form id="task-form" onsubmit="saveTask(event)">
+        <input type="hidden" id="task-form-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="task-title">Aufgabentitel</label>
+            <input type="text" id="task-title" class="form-control" placeholder="z. B. Entity-Klassen erstellen" required>
+          </div>
+          <div class="form-group">
+            <label for="task-goal-select">Zugehöriges Ziel</label>
+            <select id="task-goal-select" class="form-control" required>
+              <option value="">-- Ziel auswählen --</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-priority">Priorität</label>
+            <select id="task-priority" class="form-control" required>
+              <option value="LOW">Niedrig (Low)</option>
+              <option value="MEDIUM" selected>Mittel (Medium)</option>
+              <option value="HIGH">Hoch (High)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-due-date">Fälligkeitsdatum</label>
+            <input type="date" id="task-due-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-text" onclick="closeTaskModal()">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" id="task-modal-submit-btn">Hinzufügen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Common & Auth JS -->
+  <script src="js/app.js"></script>
+
+  <script>
+    // State Store
+    let userGoals = [];
+    let userTasks = [];
+
+    // On Load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+    });
+
+    async function loadDashboardData() {
+      const user = getLoggedInUser();
+      if (!user) return;
+
+      try {
+        // Fetch goals
+        const goalsResponse = await fetch(`${API_BASE}/api/goals/user/${user.id}`);
+        if (goalsResponse.ok) {
+          userGoals = await goalsResponse.json();
+        }
+
+        // Fetch tasks
+        const tasksResponse = await fetch(`${API_BASE}/api/tasks/user/${user.id}`);
+        if (tasksResponse.ok) {
+          userTasks = await tasksResponse.json();
+        }
+
+        // Calculate and Render
+        updateDashboardUI();
+        populateGoalDropdowns();
+
+      } catch (err) {
+        console.error("Fehler beim Laden der Daten:", err);
+        showToast("Fehler beim Abrufen der Dashboard-Daten", "error");
+      }
+    }
+
+    function updateDashboardUI() {
+      // 1. Calculate stats
+      const totalGoals = userGoals.length;
+      const openTasks = userTasks.filter(t => t.status === 'OPEN').length;
+      const completedTasks = userTasks.filter(t => t.status === 'DONE').length;
+      const totalTasks = openTasks + completedTasks;
+      const overallProgress = totalTasks === 0 ? 0 : Math.round((completedTasks * 100) / totalTasks);
+
+      // Set stats in elements
+      document.getElementById('stats-goals-count').textContent = totalGoals;
+      document.getElementById('stats-open-count').textContent = openTasks;
+      document.getElementById('stats-completed-count').textContent = completedTasks;
+      document.getElementById('stats-progress-percent').textContent = `${overallProgress}%`;
+      document.getElementById('stats-progress-fill').style.width = `${overallProgress}%`;
+
+      // 2. Render Goals
+      renderGoals(overallProgress);
+
+      // 3. Render Tasks
+      renderTasks();
+    }
+
+    function populateGoalDropdowns() {
+      const dropdown = document.getElementById('task-goal-select');
+      dropdown.innerHTML = '<option value="">-- Ziel auswählen --</option>';
+      userGoals.forEach(goal => {
+        const option = document.createElement('option');
+        option.value = goal.id;
+        option.textContent = goal.title;
+        dropdown.appendChild(option);
+      });
+    }
+
+    function renderGoals() {
+      const container = document.getElementById('goals-list-container');
+      if (userGoals.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 3rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🎯</div>
+            <h3 style="margin-bottom: 0.5rem; color: var(--primary-color);">Noch keine Lernziele erstellt</h3>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Erstelle dein erstes Ziel, um deine Ausbildung zu strukturieren.</p>
+            <button class="btn btn-primary" onclick="openGoalModal()">Neues Ziel erstellen</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      userGoals.forEach(goal => {
+        // Find tasks for this goal
+        const goalTasks = userTasks.filter(t => t.goalId === goal.id);
+        const total = goalTasks.length;
+        const completed = goalTasks.filter(t => t.status === 'DONE').length;
+        const progress = total === 0 ? 0 : Math.round((completed * 100) / total);
+
+        const card = document.createElement('div');
+        card.className = 'goal-card';
+        card.innerHTML = `
+          <div>
+            <div class="goal-card-header">
+              <span class="goal-category">${goal.category || 'Allgemein'}</span>
+            </div>
+            <div class="goal-card-body">
+              <h3>${goal.title}</h3>
+              <p>${goal.description || 'Keine Beschreibung vorhanden.'}</p>
+            </div>
+          </div>
+          <div>
+            <div class="goal-progress-section">
+              <div class="progress-label-row">
+                <span>${progress}% Fortschritt</span>
+                <span>${completed}/${total} Aufgaben</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: ${progress}%"></div>
+              </div>
+            </div>
+            <div class="goal-card-footer">
+              <span class="goal-date">Bis: ${formatDate(goal.targetDate)}</span>
+              <div class="goal-actions">
+                <button class="btn-icon" title="Bearbeiten" onclick="editGoal(${goal.id})">✏️</button>
+                <button class="btn-icon delete" title="Löschen" onclick="deleteGoal(${goal.id})">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-list-container');
+      if (userTasks.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+            <p>Keine Aufgaben vorhanden.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      userTasks.forEach(task => {
+        const goal = userGoals.find(g => g.id === task.goalId);
+        const goalTitle = goal ? goal.title : 'Unbekanntes Ziel';
+
+        const taskItem = document.createElement('div');
+        taskItem.className = `task-item ${task.status === 'DONE' ? 'done' : ''}`;
+        taskItem.innerHTML = `
+          <div class="task-item-left">
+            <input type="checkbox" class="task-checkbox" ${task.status === 'DONE' ? 'checked disabled' : ''} onclick="markTaskDone(${task.id})">
+            <div class="task-text">
+              <span class="task-title">${task.title}</span>
+              <span class="task-goal-tag">Ziel: ${goalTitle}</span>
+              <div class="task-meta">
+                <span class="priority-badge ${task.priority.toLowerCase()}">${task.priority}</span>
+                <span class="task-due-date">Fällig am ${formatDate(task.dueDate)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="task-item-right">
+            <button class="btn-icon" onclick="editTask(${task.id})">✏️</button>
+            <button class="btn-icon delete" onclick="deleteTask(${task.id})">🗑️</button>
+          </div>
+        `;
+        container.appendChild(taskItem);
+      });
+    }
+
+    // Modal Operations
+    function openGoalModal() {
+      document.getElementById('goal-form').reset();
+      document.getElementById('goal-form-id').value = '';
+      document.getElementById('goal-modal-title').textContent = 'Neues Ziel erstellen';
+      document.getElementById('goal-modal-submit-btn').textContent = 'Ziel speichern';
+      document.getElementById('goal-modal-backdrop').classList.add('show');
+    }
+
+    // Modal Close
+    function closeGoalModal() {
+      document.getElementById('goal-modal-backdrop').classList.remove('show');
+    }
+
+    function openTaskModal() {
+      if (userGoals.length === 0) {
+        showToast("Erstelle zuerst ein Lernziel, bevor du Aufgaben anlegst!", "error");
+        return;
+      }
+      document.getElementById('task-form').reset();
+      document.getElementById('task-form-id').value = '';
+      document.getElementById('task-modal-title').textContent = 'Neue Aufgabe hinzufügen';
+      document.getElementById('task-modal-submit-btn').textContent = 'Aufgabe hinzufügen';
+      document.getElementById('task-modal-backdrop').classList.add('show');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal-backdrop').classList.remove('show');
+    }
+
+    // CRUD Goal
+    async function saveGoal(event) {
+      event.preventDefault();
+      const user = getLoggedInUser();
+      if (!user) return;
+
+      const goalId = document.getElementById('goal-form-id').value;
+      const title = document.getElementById('goal-title').value;
+      const description = document.getElementById('goal-description').value;
+      const category = document.getElementById('goal-category').value;
+      const targetDate = document.getElementById('goal-date').value;
+
+      const payload = {
+        userId: user.id,
+        title,
+        description,
+        category,
+        targetDate
+      };
+
+      const url = goalId ? `${API_BASE}/api/goals/${goalId}` : `${API_BASE}/api/goals`;
+      const method = goalId ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showToast(data.message, "success");
+          closeGoalModal();
+          loadDashboardData();
+        } else {
+          showToast(data.message || "Fehler beim Speichern des Ziels", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+
+    function editGoal(goalId) {
+      const goal = userGoals.find(g => g.id === goalId);
+      if (!goal) return;
+
+      document.getElementById('goal-form-id').value = goal.id;
+      document.getElementById('goal-title').value = goal.title;
+      document.getElementById('goal-description').value = goal.description || '';
+      document.getElementById('goal-category').value = goal.category || '';
+      document.getElementById('goal-date').value = goal.targetDate;
+
+      document.getElementById('goal-modal-title').textContent = 'Ziel bearbeiten';
+      document.getElementById('goal-modal-submit-btn').textContent = 'Aktualisieren';
+      document.getElementById('goal-modal-backdrop').classList.add('show');
+    }
+
+    async function deleteGoal(goalId) {
+      if (!confirm("Bist du sicher, dass du dieses Ziel und alle seine Aufgaben löschen möchtest?")) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/goals/${goalId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          showToast("Ziel und zugehörige Aufgaben gelöscht", "success");
+          loadDashboardData();
+        } else {
+          showToast("Löschen fehlgeschlagen", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+
+    // CRUD Task
+    async function saveTask(event) {
+      event.preventDefault();
+      const taskId = document.getElementById('task-form-id').value;
+      const title = document.getElementById('task-title').value;
+      const goalId = document.getElementById('task-goal-select').value;
+      const priority = document.getElementById('task-priority').value;
+      const dueDate = document.getElementById('task-due-date').value;
+
+      const payload = {
+        goalId,
+        title,
+        priority,
+        dueDate
+      };
+
+      const url = taskId ? `${API_BASE}/api/tasks/${taskId}` : `${API_BASE}/api/tasks`;
+      const method = taskId ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showToast(data.message, "success");
+          closeTaskModal();
+          loadDashboardData();
+        } else {
+          showToast(data.message || "Fehler beim Speichern der Aufgabe", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+
+    function editTask(taskId) {
+      const task = userTasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('task-form-id').value = task.id;
+      document.getElementById('task-title').value = task.title;
+      document.getElementById('task-goal-select').value = task.goalId;
+      document.getElementById('task-priority').value = task.priority;
+      document.getElementById('task-due-date').value = task.dueDate;
+
+      document.getElementById('task-modal-title').textContent = 'Aufgabe bearbeiten';
+      document.getElementById('task-modal-submit-btn').textContent = 'Aktualisieren';
+      document.getElementById('task-modal-backdrop').classList.add('show');
+    }
+
+    async function markTaskDone(taskId) {
+      try {
+        const response = await fetch(`${API_BASE}/api/tasks/${taskId}/done`, {
+          method: 'PUT'
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showToast(data.message, "success");
+          loadDashboardData();
+        } else {
+          showToast(data.message || "Fehler beim Erledigen der Aufgabe", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+
+    async function deleteTask(taskId) {
+      if (!confirm("Bist du sicher, dass du diese Aufgabe löschen möchtest?")) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/tasks/${taskId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          showToast("Aufgabe gelöscht", "success");
+          loadDashboardData();
+        } else {
+          showToast("Löschen fehlgeschlagen", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Verbindung zum Server fehlgeschlagen", "error");
+      }
+    }
+  </script>
+</body>
+</html>
